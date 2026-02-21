@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-inter: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply font-sans antialiased bg-white dark:bg-[#0a0a0b] text-slate-900 dark:text-slate-100 transition-colors duration-300;
+  }
+}
+
+@layer components {
+  .glass-panel {
+    @apply bg-white/70 dark:bg-[#1a1a1c]/70 backdrop-blur-xl border border-white/20 dark:border-white/10 shadow-2xl;
+  }
+  
+  .glass-card {
+    @apply bg-white dark:bg-[#111113] border border-slate-200 dark:border-white/5 shadow-xl hover:shadow-2xl transition-all duration-300;
+  }
+
+  .premium-button {
+    @apply px-6 py-3 rounded-full bg-premium-gradient text-white font-semibold hover:scale-105 active:scale-95 transition-all duration-300 shadow-lg hover:shadow-indigo-500/25;
+  }
+
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-premium-gradient font-bold;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-300 dark:bg-slate-700 rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-slate-400 dark:bg-slate-600;
+}
