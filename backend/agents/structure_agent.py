@@ -2,6 +2,7 @@
 
 import json
 from utils.llm_manager import llm_hub
+from config import FALLBACK_LLM
 
 SYSTEM_PROMPT = """
 You are a LinkedIn profile structure detection engine.
@@ -110,7 +111,7 @@ def extract_structure(raw_text: str) -> dict:
     user_prompt = f"--------------------------------------------------\nINPUT\n--------------------------------------------------\nraw_text: {raw_text}"
     
     try:
-        response = llm_hub.generate_content(SYSTEM_PROMPT, user_prompt)
+        response = llm_hub.generate_content(SYSTEM_PROMPT, user_prompt, model=FALLBACK_LLM)
         output = response.text.strip()
         
         # Clean up possible markdown artifacts

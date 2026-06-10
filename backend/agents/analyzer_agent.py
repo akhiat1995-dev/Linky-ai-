@@ -1,91 +1,86 @@
-# agents/analyzer_agent.py
-
 import json
-import time
 from utils.llm_manager import llm_hub
 from scoring.scorer import score_section
+from objectives import OBJECTIVES, DEFAULT_OBJECTIVE
 
-# ==============================================================
-# SECTION ANALYSIS
-# ==============================================================
+MAX_CHARS_PER_SECTION = 2000
 
-def analyze_single_section(section_name: str, text: str) -> dict:
-    """Analyze a single profile section using the centralized LLM hub (Agent 1)."""
-    system_prompt = """
-You are Agent 1 of the LINKY evaluator.
-Your task is to assess LinkedIn profile sections and return structured JSON only.
+BASE_PROMPT = """You are the LINKY profile evaluator.
+Assess ALL LinkedIn sections below and return a single JSON object evaluating each section.
 
 SCORING RULES:
-- Use a scale of 0 to 100 (0 = missing/unprofessional, 100 = expert level).
-- Be strict but fair. 
-- If content is missing, assign score 0.
+- 0-100 scale (0 = missing/unprofessional, 100 = expert level)
+- Be strict but fair
+- If content is missing or almost empty, assign 0
 
-JSON FORMAT:
-{
-  "score": <int 0-100>,
-  "issues": ["list of specific problems"],
-  "missing": ["list of missing elements"],
-  "suggest": "short actionable improvement"
-}
-"""
-    
-    user_prompt = f"""
-Evaluate the following LinkedIn profile section:
+OBJECTIVE CONTEXT: {objective_context}
 
-SECTION: {section_name}
+OUTPUT FORMAT:
+{{ 
+  "section_name": {{
+    "score": <int 0-100>,
+    "issues": ["specific problems"],
+    "missing": ["missing elements"],
+    "suggest": "one actionable improvement"
+  }}
+}}
 
-TEXT:
-{text if text.strip() else "[EMPTY CONTENT]"}
-"""
+Evaluate EVERY section provided. Do not skip any."""
 
-    try:
-        response = llm_hub.generate_content(system_prompt, user_prompt)
-        output = response.text.strip()
-        
-        # Clean up possible markdown artifacts (ensure no markdown code fences)
-        if "```" in output:
-            output = output.split("```")[1]
-            if output.startswith("json"):
-                output = output[4:].strip()
-            output = output.strip()
-            
-        return json.loads(output)
-        
-    except Exception as e:
-        print(f"[ERROR] Agent 1 evaluation failed: {e}")
-        # Final fallback to heuristic scoring
-        return {
-            "score": score_section(section_name, text),
-            "issues": ["Model connection failed or returned invalid data."],
-            "missing": ["Could not perform deep AI analysis at this time."],
-            "suggest": "Ensure your profile uses professional language and clear formatting."
-        }
-
-
-def analyze_sections(sections_dict: dict) -> dict:
-    """Analyze all sections and produce structured results."""
-    results = {}
-
+def _normalize_sections(sections_dict: dict) -> dict:
+    result = {}
     for section_name, texts in sections_dict.items():
-        # =============== FIX FOR DICT -> STR ==================
         normalized = []
-
         if isinstance(texts, list):
             for item in texts:
                 if isinstance(item, dict):
                     normalized.append(item.get("text", ""))
                 else:
-                    try:
-                        normalized.append(str(item))
-                    except:
-                        normalized.append("")
+                    normalized.append(str(item))
         else:
             normalized.append(str(texts))
+        combined = "\n".join(normalized).strip()
+        combined = combined[:MAX_CHARS_PER_SECTION]
+        result[section_name] = combined
+    return result
 
-        combined_text = "\n".join(normalized).strip()
-        # ======================================================
+def analyze_sections(sections_dict: dict, objective: str = DEFAULT_OBJECTIVE) -> dict:
+    normalized = _normalize_sections(sections_dict)
 
-        section_result = analyze_single_section(section_name, combined_text)
-        results[section_name] = section_result
+    obj = OBJECTIVES.get(objective, OBJECTIVES[DEFAULT_OBJECTIVE])
+    system_prompt = BASE_PROMPT.format(objective_context=obj["prompt_context"])
 
-    return results
+    sections_block = ""
+    for name, text in normalized.items():
+        label = text if text else "[EMPTY]"
+        sections_block += f"--- {name} ---\n{label}\n\n"
+
+    user_prompt = f"Analyze these LinkedIn profile sections:\n\n{sections_block}"
+
+    try:
+        response = llm_hub.generate_content(system_prompt, user_prompt)
+        output = response.text.strip()
+        if "```" in output:
+            output = output.split("```")[1]
+            if output.startswith("json"):
+                output = output[4:].strip()
+            output = output.strip()
+        results = json.loads(output)
+    except Exception as e:
+        print(f"[ERROR] Batch analysis failed: {e}")
+        results = {}
+
+    final = {}
+    for section_name in normalized:
+        section_data = results.get(section_name)
+        if isinstance(section_data, dict) and isinstance(section_data.get("score"), (int, float)):
+            final[section_name] = section_data
+        else:
+            text = normalized[section_name]
+            final[section_name] = {
+                "score": score_section(section_name, text),
+                "issues": ["Could not be analyzed by AI."],
+                "missing": [],
+                "suggest": "Review this section and add more detail."
+            }
+    return final

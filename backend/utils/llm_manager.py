@@ -1,31 +1,30 @@
-# utils/llm_manager.py
-
 import time
 import json
 from openai import OpenAI
-from config import OPENAI_API_KEY, OPENROUTER_API_KEY, OPENROUTER_BASE_URL, PRIMARY_LLM, FALLBACK_LLM
+from config import GROQ_API_KEY, GROQ_BASE_URL, OPENROUTER_API_KEY, OPENROUTER_BASE_URL, PRIMARY_LLM, FALLBACK_LLM
 
 class LLMManager:
     def __init__(self):
-        self.openai_key = OPENAI_API_KEY
+        self.groq_key = GROQ_API_KEY
         self.openrouter_key = OPENROUTER_API_KEY
+        self.groq_url = GROQ_BASE_URL
         self.openrouter_url = OPENROUTER_BASE_URL
         self.primary_model = PRIMARY_LLM
         self.fallback_model = FALLBACK_LLM
-        
-        self._openai_client = None
+
+        self._groq_client = None
         self._openrouter_client = None
 
     @property
-    def openai_client(self):
-        if self._openai_client is None:
-            if not self.openai_key:
-                # Provide a dummy key if missing to avoid immediate crash in some versions,
-                # though we handle the missing key check in generate_content.
-                # However, the best way is to only use it if we have it.
+    def groq_client(self):
+        if self._groq_client is None:
+            if not self.groq_key:
                 return None
-            self._openai_client = OpenAI(api_key=self.openai_key)
-        return self._openai_client
+            self._groq_client = OpenAI(
+                base_url=self.groq_url,
+                api_key=self.groq_key,
+            )
+        return self._groq_client
 
     @property
     def openrouter_client(self):
@@ -38,28 +37,18 @@ class LLMManager:
             )
         return self._openrouter_client
 
-    def generate_content(self, system_prompt: str, user_prompt: str):
-        """
-        Primary logic: Try OpenAI GPT-5.2.
-        Fallback: If error/quota hit, try OpenRouter Llama-3.1-70B.
-        """
-        
-        # 1. Try Primary (OpenAI direct or OpenRouter)
+    def generate_content(self, system_prompt: str, user_prompt: str, model: str = None):
+        if model is None:
+            model = self.primary_model
+
         try:
-            # If we have an OpenAI key and model is not prefixed with 'openai/', try direct
-            if self.openai_key and not self.primary_model.startswith("openai/"):
-                client = self.openai_client
-                print(f"[LLM] 🚀 Trying Primary (Direct): {self.primary_model}...")
-            else:
-                # Use OpenRouter for primary if no OpenAI key or explicit prefix
-                client = self.openrouter_client
-                print(f"[LLM] 🚀 Trying Primary (OpenRouter): {self.primary_model}...")
-
+            client = self.groq_client
             if not client:
-                 raise ValueError("No valid client available for primary model")
+                raise ValueError("GROQ_API_KEY is missing")
 
+            print(f"[LLM] Groq: {model}...")
             response = client.chat.completions.create(
-                model=self.primary_model,
+                model=model,
                 messages=[
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": user_prompt}
@@ -69,22 +58,22 @@ class LLMManager:
                 response_format={"type": "json_object"}
             )
             return self._shim_response(response)
-            
+
         except Exception as e:
-            msg = f"Primary failed: {str(e)}"
-            print(f"[LLM] ⚠️ {msg}")
+            msg = f"Groq ({model}) failed: {str(e)}"
+            print(f"[LLM] {msg}")
             with open("llm_error.log", "a") as f:
                 f.write(msg + "\n")
-            
-            # 2. Fallback (OpenRouter)
+
             try:
                 client = self.openrouter_client
                 if not client or not self.openrouter_key:
                     raise ValueError("OPENROUTER_API_KEY is missing or client failed to init")
-                
-                print(f"[LLM] 🔄 Falling back to: {self.fallback_model} via OpenRouter...")
+
+                fallback_model = self.fallback_model
+                print(f"[LLM] Falling back to: {fallback_model} via OpenRouter...")
                 response = client.chat.completions.create(
-                    model=self.fallback_model,
+                    model=fallback_model,
                     messages=[
                         {"role": "system", "content": system_prompt},
                         {"role": "user", "content": user_prompt}
@@ -94,17 +83,15 @@ class LLMManager:
                     response_format={"type": "json_object"}
                 )
                 return self._shim_response(response)
-                
+
             except Exception as fe:
-                print(f"[LLM] ❌ Fallback also failed: {fe}")
-                raise Exception(f"All LLMs failed. Primary: {e} | Fallback: {fe}")
+                print(f"[LLM] Fallback also failed: {fe}")
+                raise Exception(f"All LLMs failed. Primary(Groq): {e} | Fallback(OpenRouter): {fe}")
 
     def _shim_response(self, response):
-        """Standardize response object."""
         class ResponseShim:
             def __init__(self, text):
                 self.text = text
         return ResponseShim(response.choices[0].message.content)
 
-# Global instance
 llm_hub = LLMManager()

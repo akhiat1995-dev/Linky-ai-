@@ -25,6 +25,7 @@ yarn-error.log*
 # Uploads & Data
 uploads/
 data/
+temp/
 
 # IDE
 .vscode/
@@ -40,3 +41,8 @@ Thumbs.db
 *.pdf
 raw_profile_text.txt
 extract_text.py
+
+# AI generated files
+AI/
+PROJET/
+linkyai.html

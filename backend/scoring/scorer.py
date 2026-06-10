@@ -24,6 +24,8 @@ SECTION_WEIGHTS = {
     "contact": 0.05,
 }
 
+from objectives import OBJECTIVES, DEFAULT_OBJECTIVE
+
 
 def normalize_score(score: int) -> int:
     """Ensure valid range 0-100."""
@@ -54,25 +56,32 @@ def grade_from_score(score: int) -> str:
         return "F Weak – needs improvement"
 
 
-def calculate_scores(analysis_results: dict) -> tuple:
+def _get_weights(objective: str) -> dict:
+    obj = OBJECTIVES.get(objective, OBJECTIVES[DEFAULT_OBJECTIVE])
+    return obj.get("weights", SECTION_WEIGHTS)
+
+
+def calculate_scores(analysis_results: dict, objective: str = DEFAULT_OBJECTIVE) -> tuple:
     """
     Input:
       analysis_results = {
         "headline": '{"score":75,"suggest":"..."}',
         ...
       }
+      objective = "get_a_job" | "attract_clients" | "grow_network" | "optimize_seo" | "general"
 
     Output:
       section_scores = { "headline":75, ... }
       global_score = int
     """
 
+    weights = _get_weights(objective)
     section_scores = {}
     weighted_sum = 0.0
     total_weights_used = 0.0
 
     for section, raw_json in analysis_results.items():
-        weight = SECTION_WEIGHTS.get(section, 0)
+        weight = weights.get(section, 0)
 
         if weight == 0:
             continue  # ignore unknown section
@@ -88,20 +97,15 @@ def calculate_scores(analysis_results: dict) -> tuple:
         score = float(parsed.get("score", 0))
         score = max(0.0, min(100.0, score))
 
-        # Save
         section_scores[section] = score
-
-        # Weighted score
         weighted_sum += score * weight
         total_weights_used += weight
 
-    # Avoid divide by zero
     if total_weights_used > 0:
         global_score = weighted_sum / total_weights_used
     else:
         global_score = 0.0
 
-    # Round to nearest integer and ensure range
     final_global_score = int(round(global_score))
     final_global_score = max(0, min(100, final_global_score))
 

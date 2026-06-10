@@ -1,14 +1,16 @@
 import json
 import os
 from datetime import datetime
-from fastapi import APIRouter, UploadFile, File, HTTPException
+from fastapi import APIRouter, UploadFile, File, Form, HTTPException
 from fastapi.responses import FileResponse
 from core.pdf_extractor import extract_text_from_pdf
 from agents.structure_agent import extract_structure
 from agents.analyzer_agent import analyze_sections
 from agents.report_agent import generate_final_report
+from agents.matching_agent import match_profile
 from scoring.scorer import calculate_scores
 from utils.pdf_generator import generate_report_pdf
+from objectives import OBJECTIVES, DEFAULT_OBJECTIVE
 # from core.section_detector import detect_sections  # Replaced by Agent 0
 # from utils.name_extractor import extract_candidate_name # Replaced by Agent 0
 
@@ -36,7 +38,11 @@ def save_to_history(entry: dict):
         json.dump(history, f, indent=2, ensure_ascii=False)
 
 @router.post("/analyze-profile")
-async def analyze_profile(pdf: UploadFile = File(...)):
+async def analyze_profile(pdf: UploadFile = File(...), objective: str = Form(DEFAULT_OBJECTIVE)):
+    # validate objective
+    if objective not in OBJECTIVES:
+        objective = DEFAULT_OBJECTIVE
+
     # 1) Read PDF file
     binary_data = await pdf.read()
     extracted_text = extract_text_from_pdf(binary_data)
@@ -52,17 +58,18 @@ async def analyze_profile(pdf: UploadFile = File(...)):
     chunks = chunk_sections(sections)
 
     # 4) Analyze ALL sections at once (optimized for token usage)
-    analysis_output = analyze_sections(chunks)
+    analysis_output = analyze_sections(chunks, objective=objective)
 
-    # 5) Score sections based on analysis
-    section_scores, global_score = calculate_scores(analysis_output)
+    # 5) Score sections based on analysis (with objective-specific weights)
+    section_scores, global_score = calculate_scores(analysis_output, objective=objective)
 
     # 6) Generate final bilingual report
-    final_report = generate_final_report(section_scores, global_score, analysis_output)
+    final_report = generate_final_report(section_scores, global_score, analysis_output, objective=objective)
 
     # 7) Save to History
     history_entry = {
         "candidate_name": candidate_name,
+        "objective": objective,
         "global_score": global_score,
         "section_scores": section_scores,
         "analysis_results": analysis_output,
@@ -75,11 +82,37 @@ async def analyze_profile(pdf: UploadFile = File(...)):
 
     return {
         "candidate_name": candidate_name,
+        "objective": objective,
         "global_score": global_score,
         "section_scores": section_scores,
         "analysis_results": analysis_output,
         "raw_sections": sections, # Include original text
         "report": final_report  # Returns {"english": "...", "french": "..."}
+    }
+
+@router.post("/match-profile")
+async def match_profile_against_job(pdf: UploadFile = File(...), job_description: str = Form(...), objective: str = Form(DEFAULT_OBJECTIVE)):
+    if objective not in OBJECTIVES:
+        objective = DEFAULT_OBJECTIVE
+
+    binary_data = await pdf.read()
+    extracted_text = extract_text_from_pdf(binary_data)
+
+    structure = extract_structure(extracted_text)
+    candidate_name = structure.get("candidate_name", "Unknown")
+    sections = structure.get("sections", {})
+
+    result = match_profile(job_description, sections, objective=objective)
+
+    return {
+        "candidate_name": candidate_name,
+        "objective": objective,
+        "overall_match": result["overall_match"],
+        "verdict": result["verdict"],
+        "sections": result["sections"],
+        "summary_en": result["summary_en"],
+        "summary_fr": result["summary_fr"],
+        "raw_sections": sections,
     }
 
 @router.get("/history")

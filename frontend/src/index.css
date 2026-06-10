@@ -1,48 +1,628 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --font-inter: 'Inter', system-ui, -apple-system, sans-serif;
-}
-
 @layer base {
+  :root {
+    --primary-indigo: #4F46E5;
+    --accent-indigo: #6366F1;
+  }
+
   body {
-    @apply font-sans antialiased bg-white dark:bg-[#0a0a0b] text-slate-900 dark:text-slate-100 transition-colors duration-300;
+    @apply font-sans antialiased bg-white text-slate-900 dark:bg-slate-950 dark:text-white;
+    font-feature-settings: 'ss01', 'cv01', 'cv11';
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight;
+  }
+
+  ::selection {
+    background-color: rgba(79, 70, 229, 0.15);
+    color: #4F46E5;
+  }
+  .dark ::selection {
+    background-color: rgba(99, 102, 241, 0.25);
+    color: #A5B4FC;
   }
 }
 
 @layer components {
-  .glass-panel {
-    @apply bg-white/70 dark:bg-[#1a1a1c]/70 backdrop-blur-xl border border-white/20 dark:border-white/10 shadow-2xl;
-  }
-  
+  /* ============================================================
+     ZOHO PREMIUM GLASS / CARDS
+     ============================================================ */
   .glass-card {
-    @apply bg-white dark:bg-[#111113] border border-slate-200 dark:border-white/5 shadow-xl hover:shadow-2xl transition-all duration-300;
+    @apply bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl
+           border border-white/20 dark:border-slate-700/30
+           rounded-2xl shadow-glass
+           transition-all duration-500;
+  }
+  .glass-card:hover {
+    @apply shadow-glass-lg border-white/40 dark:border-slate-600/50;
   }
 
-  .premium-button {
-    @apply px-6 py-3 rounded-full bg-premium-gradient text-white font-semibold hover:scale-105 active:scale-95 transition-all duration-300 shadow-lg hover:shadow-indigo-500/25;
+  .glass-card-solid {
+    @apply bg-white dark:bg-slate-900
+           border border-slate-200/80 dark:border-slate-700/50
+           rounded-2xl shadow-card
+           transition-all duration-300;
+  }
+  .glass-card-solid:hover {
+    @apply shadow-card-hover -translate-y-0.5 border-slate-300/80 dark:border-slate-600/50;
   }
 
-  .text-gradient {
-    @apply bg-clip-text text-transparent bg-premium-gradient font-bold;
+  .card-premium {
+    @apply relative overflow-hidden rounded-2xl
+           bg-white dark:bg-slate-900 shadow-card-premium
+           border border-slate-100 dark:border-slate-800
+           transition-all duration-500;
   }
-}
+  .card-premium::before {
+    content: '';
+    @apply absolute inset-0 opacity-0 transition-opacity duration-500;
+    background: linear-gradient(135deg, rgba(79,70,229,0.03) 0%, transparent 50%);
+  }
+  .card-premium:hover::before {
+    @apply opacity-100;
+  }
+  .card-premium:hover {
+    @apply -translate-y-1 shadow-card-premium;
+    box-shadow: 0 30px 60px -15px rgba(79, 70, 229, 0.12);
+  }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
+  /* ============================================================
+     ZOHO-SPECIFIC CARDS & CONTAINERS
+     ============================================================ */
+  .zoho-card {
+    @apply relative overflow-hidden rounded-2xl
+           bg-white dark:bg-slate-900
+           border border-slate-100 dark:border-slate-800
+           transition-all duration-300;
+    box-shadow: 0 4px 12px rgba(10, 22, 40, 0.06), 0 1px 3px rgba(10, 22, 40, 0.04);
+  }
+  .zoho-card::before {
+    content: '';
+    @apply absolute top-0 left-0 right-0 h-0.5 opacity-0 transition-opacity duration-300;
+    background: linear-gradient(90deg, transparent, #4F46E5, transparent);
+  }
+  .zoho-card:hover::before {
+    @apply opacity-100;
+  }
+  .zoho-card:hover {
+    @apply border-slate-200 dark:border-slate-700;
+    box-shadow: 0 12px 40px rgba(11, 17, 33, 0.1), 0 4px 12px rgba(11, 17, 33, 0.05);
+  }
 
-::-webkit-scrollbar-track {
-  @apply bg-transparent;
-}
+  .zoho-card-accent {
+    @apply zoho-card;
+  }
+  .zoho-card-accent::before {
+    @apply opacity-100;
+    background: linear-gradient(90deg, transparent, #4F46E5, #6366F1, transparent);
+  }
 
-::-webkit-scrollbar-thumb {
-  @apply bg-slate-300 dark:bg-slate-700 rounded-full;
-}
+  /* ============================================================
+     ZOHO PREMIUM STAT / SCORE BOX
+     ============================================================ */
+  .zoho-stat {
+    @apply relative overflow-hidden rounded-xl p-5
+           bg-gradient-to-br from-premium-mist/80 to-white
+           dark:from-premium-navy/80 dark:to-slate-900
+           border border-slate-100 dark:border-slate-800
+           transition-all duration-300;
+    box-shadow: 0 4px 12px rgba(10, 22, 40, 0.06), 0 1px 3px rgba(10, 22, 40, 0.04);
+  }
+  .zoho-stat::after {
+    content: '';
+    @apply absolute -inset-full top-0 left-0 w-1/2 h-full opacity-0 transition-opacity duration-500;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+    transform: skewX(-20deg);
+  }
+  .zoho-stat:hover::after {
+    @apply opacity-100;
+    left: 150%;
+  }
+  .zoho-stat:hover {
+    @apply -translate-y-0.5;
+    box-shadow: 0 12px 40px rgba(10, 22, 40, 0.12), 0 4px 12px rgba(10, 22, 40, 0.06);
+  }
 
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-slate-400 dark:bg-slate-600;
+  /* ============================================================
+     SOPHISTICATED GRADIENTS
+     ============================================================ */
+  .zoho-gradient-section {
+    background:
+      radial-gradient(ellipse 100% 60% at 50% -20%, rgba(79,70,229,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 50% at 0% 50%, rgba(99,102,241,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 100% 50%, rgba(79,70,229,0.05) 0%, transparent 60%),
+      linear-gradient(180deg, transparent 0%, rgba(240,244,250,0.5) 100%);
+  }
+  .dark .zoho-gradient-section {
+    background:
+      radial-gradient(ellipse 100% 60% at 50% -20%, rgba(79,70,229,0.2) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 50% at 0% 50%, rgba(99,102,241,0.1) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 100% 50%, rgba(79,70,229,0.08) 0%, transparent 60%),
+      linear-gradient(180deg, transparent 0%, rgba(15,23,42,0.8) 100%);
+  }
+
+  .zoho-gradient-section-alt {
+    background:
+      radial-gradient(ellipse 80% 50% at 30% 0%, rgba(79,70,229,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 70% 100%, rgba(99,102,241,0.06) 0%, transparent 50%),
+      linear-gradient(180deg, rgba(240,244,250,0.3) 0%, transparent 50%, rgba(232,237,245,0.3) 100%);
+  }
+  .dark .zoho-gradient-section-alt {
+    background:
+      radial-gradient(ellipse 80% 50% at 30% 0%, rgba(79,70,229,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 70% 100%, rgba(99,102,241,0.1) 0%, transparent 50%),
+      linear-gradient(180deg, rgba(15,23,42,0.6) 0%, transparent 50%, rgba(10,22,40,0.6) 100%);
+  }
+
+  .zoho-gradient-card {
+    background: linear-gradient(135deg,
+      rgba(240,244,250,0.9) 0%,
+      rgba(255,255,255,1) 40%,
+      rgba(232,237,245,0.7) 100%);
+  }
+  .dark .zoho-gradient-card {
+    background: linear-gradient(135deg,
+      rgba(15,23,42,0.95) 0%,
+      rgba(10,22,40,1) 40%,
+      rgba(26,58,107,0.5) 100%);
+  }
+
+  /* ============================================================
+     MESH / TEXTURE PATTERNS
+     ============================================================ */
+  .zoho-mesh {
+    position: relative;
+  }
+  .zoho-mesh::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%234F46E5' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: repeat;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .dark .zoho-mesh::before {
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%233B82F6' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  .zoho-mesh-dots {
+    position: relative;
+  }
+  .zoho-mesh-dots::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(79,70,229,0.06) 1px, transparent 1px);
+    background-size: 24px 24px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .dark .zoho-mesh-dots::before {
+    background-image: radial-gradient(circle, rgba(99,102,241,0.06) 1px, transparent 1px);
+  }
+
+  .zoho-mesh-lines {
+    position: relative;
+  }
+  .zoho-mesh-lines::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(79,70,229,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,70,229,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .dark .zoho-mesh-lines::before {
+    background-image:
+      linear-gradient(rgba(99,102,241,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(99,102,241,0.04) 1px, transparent 1px);
+  }
+
+  /* ============================================================
+     RADIAL DEPTH EFFECTS
+     ============================================================ */
+  .zoho-radial-glow {
+    @apply relative;
+  }
+  .zoho-radial-glow::after {
+    content: '';
+    @apply absolute pointer-events-none;
+    width: 600px;
+    height: 600px;
+    top: -200px;
+    right: -200px;
+    background: radial-gradient(circle, rgba(79,70,229,0.08) 0%, transparent 60%);
+    border-radius: 50%;
+    z-index: 0;
+  }
+  .dark .zoho-radial-glow::after {
+    background: radial-gradient(circle, rgba(79,70,229,0.15) 0%, transparent 60%);
+  }
+
+  .zoho-radial-glow-left::after {
+    left: -200px;
+    right: auto;
+    background: radial-gradient(circle, rgba(99,102,241,0.06) 0%, transparent 60%);
+  }
+
+  .zoho-radial-depth {
+    @apply relative overflow-hidden;
+  }
+  .zoho-radial-depth::before {
+    content: '';
+    @apply absolute inset-0 pointer-events-none;
+    background:
+      radial-gradient(ellipse 120% 40% at 50% 0%, rgba(79,70,229,0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 80% 30% at 50% 100%, rgba(99,102,241,0.04) 0%, transparent 70%);
+  }
+
+  /* ============================================================
+     OVERLAY / ACCENT PATTERNS
+     ============================================================ */
+  .zoho-overlay-shine {
+    @apply relative overflow-hidden;
+  }
+  .zoho-overlay-shine::before {
+    content: '';
+    @apply absolute inset-0 pointer-events-none;
+    background: linear-gradient(135deg,
+      rgba(255,255,255,0.08) 0%,
+      transparent 30%,
+      transparent 70%,
+      rgba(255,255,255,0.03) 100%);
+  }
+  .dark .zoho-overlay-shine::before {
+    background: linear-gradient(135deg,
+      rgba(255,255,255,0.03) 0%,
+      transparent 30%,
+      transparent 70%,
+      rgba(255,255,255,0.02) 100%);
+  }
+
+  .zoho-overlay-border-glow {
+    @apply relative;
+  }
+  .zoho-overlay-border-glow::before {
+    content: '';
+    @apply absolute -inset-[1px] rounded-2xl pointer-events-none z-0;
+    background: linear-gradient(135deg, rgba(79,70,229,0.15), transparent 40%, transparent 60%, rgba(99,102,241,0.1));
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    -webkit-mask-composite: xor;
+    padding: 1px;
+  }
+
+  /* ============================================================
+     SECTION-SPECIFIC BACKGROUNDS
+     ============================================================ */
+  .section-hero {
+    @apply relative overflow-hidden;
+    background:
+      radial-gradient(ellipse 120% 50% at 50% -10%, rgba(79,70,229,0.1) 0%, transparent 60%),
+      radial-gradient(ellipse 80% 40% at 20% 80%, rgba(99,102,241,0.05) 0%, transparent 50%),
+      radial-gradient(ellipse 60% 40% at 80% 60%, rgba(79,70,229,0.04) 0%, transparent 50%);
+  }
+  .dark .section-hero {
+    background:
+      radial-gradient(ellipse 120% 50% at 50% -10%, rgba(79,70,229,0.2) 0%, transparent 60%),
+      radial-gradient(ellipse 80% 40% at 20% 80%, rgba(99,102,241,0.1) 0%, transparent 50%),
+      radial-gradient(ellipse 60% 40% at 80% 60%, rgba(79,70,229,0.08) 0%, transparent 50%);
+  }
+
+  .section-features {
+    @apply relative;
+    background:
+      radial-gradient(ellipse 70% 40% at 30% 0%, rgba(79,70,229,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 30% at 70% 100%, rgba(99,102,241,0.04) 0%, transparent 50%);
+  }
+  .dark .section-features {
+    background:
+      radial-gradient(ellipse 70% 40% at 30% 0%, rgba(79,70,229,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 30% at 70% 100%, rgba(99,102,241,0.08) 0%, transparent 50%);
+  }
+
+  .section-how {
+    @apply relative;
+    background:
+      radial-gradient(ellipse 60% 50% at 80% 20%, rgba(79,70,229,0.05) 0%, transparent 50%),
+      radial-gradient(ellipse 50% 40% at 20% 80%, rgba(99,102,241,0.04) 0%, transparent 50%);
+  }
+  .dark .section-how {
+    background:
+      radial-gradient(ellipse 60% 50% at 80% 20%, rgba(79,70,229,0.1) 0%, transparent 50%),
+      radial-gradient(ellipse 50% 40% at 20% 80%, rgba(99,102,241,0.07) 0%, transparent 50%);
+  }
+
+  .section-pricing {
+    @apply relative;
+    background:
+      radial-gradient(ellipse 80% 30% at 50% 0%, rgba(79,70,229,0.05) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 20% at 50% 100%, rgba(99,102,241,0.03) 0%, transparent 50%);
+  }
+  .dark .section-pricing {
+    background:
+      radial-gradient(ellipse 80% 30% at 50% 0%, rgba(79,70,229,0.1) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 20% at 50% 100%, rgba(99,102,241,0.06) 0%, transparent 50%);
+  }
+
+  .section-cta {
+    @apply relative overflow-hidden;
+    background: linear-gradient(135deg, #0B1121 0%, #1E1B4B 30%, #312E81 60%, #0B1121 100%);
+  }
+  .section-cta::before {
+    content: '';
+    @apply absolute inset-0 pointer-events-none;
+    background:
+      radial-gradient(ellipse 100% 50% at 30% 0%, rgba(99,102,241,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse 80% 40% at 70% 100%, rgba(255,255,255,0.05) 0%, transparent 50%);
+  }
+
+  /* ============================================================
+     PREMIUM BUTTONS (ZOHO STYLE)
+     ============================================================ */
+  .btn-primary, .btn-outline {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .btn-primary::after, .btn-outline::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(255,255,255,0.2) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .btn-primary:active::after, .btn-outline:active::after {
+    opacity: 1;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2.5 px-6 py-3
+           rounded-xl font-semibold text-sm tracking-wide
+           text-white transition-all duration-300
+           focus:outline-none focus:ring-2 focus:ring-primary/40 focus:ring-offset-2
+           active:scale-[0.97];
+    background: linear-gradient(135deg, #4338CA 0%, #4F46E5 50%, #6366F1 100%);
+    background-size: 200% 200%;
+    background-position: 0% 0%;
+    box-shadow: 0 8px 24px -6px rgba(79, 70, 229, 0.3);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    background-position: 100% 100%;
+    box-shadow: 0 14px 32px -8px rgba(79, 70, 229, 0.4);
+  }
+  .dark .btn-primary {
+    box-shadow: 0 8px 24px -6px rgba(79, 70, 229, 0.45);
+  }
+
+  .btn-zoho {
+    @apply inline-flex items-center justify-center gap-2.5 px-7 py-3.5
+           rounded-xl font-semibold text-sm tracking-wide
+           text-white transition-all duration-300
+           focus:outline-none focus:ring-2 focus:ring-blue-400/40 focus:ring-offset-2
+           active:scale-[0.97];
+    background: linear-gradient(135deg, #0B1121 0%, #312E81 40%, #3730A3 100%);
+    background-size: 200% 200%;
+    background-position: 0% 0%;
+    box-shadow: 0 8px 24px -6px rgba(10, 22, 40, 0.3);
+  }
+  .btn-zoho:hover {
+    transform: translateY(-2px);
+    background-position: 100% 100%;
+    box-shadow: 0 14px 32px -8px rgba(10, 22, 40, 0.4);
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2.5 px-6 py-3
+           rounded-xl font-semibold text-sm tracking-wide
+           transition-all duration-300
+           text-slate-700 dark:text-slate-300
+           bg-white dark:bg-slate-900/50
+           hover:bg-primary-50 dark:hover:bg-primary-950/30
+           focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2
+           active:scale-[0.97];
+    border: 1.5px solid transparent;
+    background-clip: padding-box;
+    box-shadow: 0 0 0 1.5px transparent, 0 4px 12px -4px rgba(0, 0, 0, 0.05);
+    background-image: linear-gradient(white, white), linear-gradient(135deg, #CBD5E1, #94A3B8);
+    background-origin: padding-box, border-box;
+    background-repeat: no-repeat;
+  }
+  .dark .btn-outline {
+    background-image: linear-gradient(#0F172A, #0F172A), linear-gradient(135deg, #334155, #475569);
+  }
+  .btn-outline:hover {
+    transform: translateY(-1px);
+    background-image: linear-gradient(white, white), linear-gradient(135deg, #4338CA, #6366F1);
+    box-shadow: 0 8px 20px -6px rgba(79, 70, 229, 0.15);
+  }
+  .dark .btn-outline:hover {
+    background-image: linear-gradient(#0B1121, #0B1121), linear-gradient(135deg, #4338CA, #6366F1);
+  }
+  .btn-outline:focus-visible {
+    outline: 2px solid rgba(79, 70, 229, 0.4);
+    outline-offset: 2px;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2
+           rounded-xl font-medium text-sm
+           text-slate-500 dark:text-slate-400
+           hover:text-primary dark:hover:text-blue-400
+           hover:bg-primary-50 dark:hover:bg-primary-950/30
+           transition-all duration-200;
+  }
+
+  /* ============================================================
+     BADGES
+     ============================================================ */
+  .badge-premium {
+    @apply inline-flex items-center gap-1.5 px-3.5 py-1.5
+           rounded-full text-xs font-semibold tracking-wide
+           bg-gradient-to-r from-primary-50 to-blue-50 dark:from-primary-900/30 dark:to-blue-900/30
+           text-primary dark:text-blue-300
+           border border-primary-100 dark:border-primary-800/50
+           shadow-sm;
+  }
+
+  .badge-primary {
+    @apply inline-flex items-center gap-1.5 px-3 py-1
+           rounded-full text-xs font-semibold uppercase tracking-wider
+           bg-primary-50 dark:bg-primary-900/30
+           text-primary dark:text-blue-300
+           border border-primary-100 dark:border-primary-800/50;
+  }
+
+  .badge-zoho {
+    @apply inline-flex items-center gap-1.5 px-3.5 py-1.5
+           rounded-full text-[10px] font-bold uppercase tracking-widest
+           bg-premium-navy/5 dark:bg-premium-navy/30
+           text-premium-navy dark:text-blue-300
+           border border-premium-navy/10 dark:border-blue-500/30
+           shadow-sm;
+  }
+
+  /* ============================================================
+     TYPOGRAPHY
+     ============================================================ */
+  .section-title {
+    @apply text-2xl md:text-3xl font-bold
+           text-slate-900 dark:text-white tracking-tight;
+  }
+
+  .section-subtitle {
+    @apply text-slate-500 dark:text-slate-400 text-sm md:text-base leading-relaxed max-w-2xl;
+  }
+
+  .gradient-text {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-blue-500;
+  }
+
+  .gradient-text-zoho {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, #4338CA 0%, #4F46E5 50%, #818CF8 100%);
+  }
+
+  .prose-custom {
+    @apply prose prose-slate dark:prose-invert max-w-none
+           prose-headings:font-bold prose-headings:tracking-tight
+           prose-a:text-primary dark:prose-a:text-blue-400
+           prose-code:text-primary dark:prose-code:text-blue-300
+           prose-code:bg-primary-50 dark:prose-code:bg-primary-900/30
+           prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded
+           prose-code:text-xs prose-code:font-mono
+           prose-strong:text-slate-900 dark:prose-strong:text-white;
+  }
+
+  /* ============================================================
+     SCORE / PROGRESS
+     ============================================================ */
+  .score-bar-track {
+    @apply h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden;
+  }
+
+  .score-bar-fill {
+    @apply h-full rounded-full transition-all duration-1000 ease-out;
+    background: linear-gradient(90deg, #4338CA, #6366F1);
+  }
+
+  .score-bar-zoho {
+    @apply h-2 rounded-full overflow-hidden;
+    background: linear-gradient(90deg, rgba(10,22,40,0.08), rgba(45,74,122,0.08));
+  }
+  .dark .score-bar-zoho {
+    background: linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+  }
+  .score-bar-fill-zoho {
+    @apply h-full rounded-full transition-all duration-1000 ease-out;
+    background: linear-gradient(90deg, #4338CA, #3730A3, #312E81);
+  }
+
+  /* ============================================================
+     ANIMATIONS
+     ============================================================ */
+  .animated-gradient {
+    background: linear-gradient(-45deg, #4338CA, #6366F1, #4F46E5, #4338CA);
+    background-size: 400% 400%;
+    animation: gradientShift 8s ease infinite;
+  }
+  @keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  .zoho-animated-gradient {
+    background: linear-gradient(-45deg, #0B1121, #1E1B4B, #4338CA, #312E81);
+    background-size: 400% 400%;
+    animation: gradientShift 10s ease infinite;
+  }
+
+  .shimmer-overlay {
+    @apply absolute inset-0 overflow-hidden pointer-events-none;
+  }
+  .shimmer-overlay::after {
+    content: '';
+    @apply absolute inset-0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    animation: shimmer 2s linear infinite;
+  }
+
+  .float-anim {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  /* ============================================================
+     SCROLLBAR
+     ============================================================ */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  .dark ::-webkit-scrollbar-thumb { background: #475569; }
+  .dark ::-webkit-scrollbar-thumb:hover { background: #64748B; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .animate-fade-up { animation: fadeUp 0.6s ease-out forwards; }
+
+  /* ============================================================
+     ZOHO DIVIDER / SEPARATOR
+     ============================================================ */
+  .zoho-divider {
+    @apply relative h-px w-full my-8;
+    background: linear-gradient(90deg, transparent, rgba(79,70,229,0.15), rgba(99,102,241,0.15), transparent);
+  }
+  .dark .zoho-divider {
+    background: linear-gradient(90deg, transparent, rgba(99,102,241,0.2), rgba(79,70,229,0.2), transparent);
+  }
+
+  .zoho-divider-dots {
+    @apply relative flex items-center justify-center my-8;
+  }
+  .zoho-divider-dots::before {
+    content: '';
+    @apply absolute h-px w-full;
+    background: linear-gradient(90deg, transparent, rgba(79,70,229,0.1), transparent);
+  }
+  .zoho-divider-dots::after {
+    content: '';
+    @apply relative w-2 h-2 rounded-full bg-primary/30 dark:bg-blue-500/30;
+    box-shadow: 12px 0 0 0 rgba(79,70,229,0.2), -12px 0 0 0 rgba(79,70,229,0.2);
+  }
 }
